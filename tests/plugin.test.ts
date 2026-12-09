@@ -21,15 +21,15 @@ test('a new plugin is a folder ready to be its repository', () => {
 
 test('packed, it is flat, and its plugin.json tells each of its parts apart', async () => {
 	const folder = join(at, 'sound');
-	writeFileSync(join(folder, 'house.ts'), 'export default { fetch: () => new Response("hola") };');
+	writeFileSync(join(folder, 'data.ts'), 'export default { fetch: () => new Response("hola") };');
 	const said = JSON.parse(readFileSync(join(folder, 'plugin.json'), 'utf8'));
-	writeFileSync(join(folder, 'plugin.json'), JSON.stringify({ ...said, apps: ['osz'], files: { 'house.mjs': 'house.ts' } }));
+	writeFileSync(join(folder, 'plugin.json'), JSON.stringify({ ...said, apps: ['osz'], files: { 'data.mjs': 'data.ts' } }));
 	const manifest = await pack(folder);
 	const dist = join(folder, 'dist');
 	expect(JSON.parse(readFileSync(join(dist, 'plugin.json'), 'utf8'))).toEqual(manifest);
 	expect(manifest).toMatchObject({ id: 'sound', speaks, apps: ['osz'] });
 	expect(manifest.ui).toBe(sha256(join(dist, 'ui.js')));
-	expect(manifest.files).toEqual({ 'house.mjs': sha256(join(dist, 'house.mjs')) });
+	expect(manifest.files).toEqual({ 'data.mjs': sha256(join(dist, 'data.mjs')) });
 	expect(manifest).not.toHaveProperty('signature');
 });
 
@@ -48,6 +48,6 @@ test('what is wrong with a plugin.json is said all at once', () => {
 });
 
 test('a file it hands out is never called as one of its own parts', () => {
-	for (const name of ['house.mjs', 'a_b-1.json']) expect(isFileName(name)).toBe(true);
+	for (const name of ['data.mjs', 'a_b-1.json']) expect(isFileName(name)).toBe(true);
 	for (const name of ['plugin.json', 'ui.js', 'engine-linux-x64', '../x', 'a/b', '']) expect(isFileName(name)).toBe(false);
 });

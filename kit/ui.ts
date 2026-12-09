@@ -3,20 +3,22 @@
 // (@botzcore/cli, kit/ui.ts): what is said here is not to change under them, and where it must, `speaks` goes up.
 
 /** The contract, as this app speaks it. */
-export const speaks = 1;
+export const speaks = 2;
 
 /** One of the person's machines, as a plugin is told of it. */
 export type Machine = { id: string; name: string; /** The one the page is on. */ here: boolean };
 
-/** How the store a plugin put somewhere for a person stands, as botzcore has it written down. */
-export type Stands = {
-	/** Where it answers and what the person calls it, when this plugin put one. */
-	url?: string;
-	name?: string;
-	/** They have one already, of another plugin: one at most. */
-	taken: boolean;
-	/** Their data are in it now. */
-	data: boolean;
+/** Of which kind a store is: one that speaks libSQL, for the bases of their data, or one that speaks S3, for their files. */
+export type Kind = 'libsql' | 's3';
+
+/** A store a plugin put somewhere for a person, as botzcore has it written down: never what it is asked with. */
+export type Store = {
+	kind: Kind;
+	/** Where it answers, and what the person calls it. */
+	url: string;
+	name: string;
+	/** A part of their data is in it now. */
+	used: boolean;
 };
 
 /** What the app gives a plugin's part: the little it can ask of botzcore, the same for every plugin. */
@@ -31,16 +33,18 @@ export type Kit = {
 	 */
 	tell(machine: string, said: unknown): Promise<unknown>;
 	/**
-	 * A store of the person's own that is none of their machines, where their data can be kept: anything that
-	 * answers, at an address and asked with a secret, what any place that keeps them answers. Written down, it is
-	 * one more place their data can be moved to; moving them is botzcore's, and the person's to ask for.
+	 * The stores of the person's own that this plugin put somewhere, one of each kind at most: where a part of their
+	 * data can be kept that is none of their machines. One that speaks libSQL over HTTP keeps bases; one that speaks
+	 * S3 (its address naming its bucket in its path, its secret `{"key", "secret", "region"}` in JSON) keeps files.
+	 * Written down, it is one more place a part of their data can be moved to; moving it is botzcore's, and the
+	 * person's to ask for.
 	 */
-	house: {
-		stands(): Promise<Stands>;
-		/** Rejects, in words for the person, where botzcore would not write it down. */
-		settle(place: { url: string; secret: string; name: string }): Promise<Stands>;
-		/** Rejects, in words for the person, while their data are there. */
-		unsettle(): Promise<Stands>;
+	stores: {
+		list(): Promise<Store[]>;
+		/** Writes one down, in place of this plugin's of that kind. Rejects, in words for the person, where botzcore would not. */
+		settle(store: { kind: Kind; url: string; secret: string; name: string }): Promise<Store[]>;
+		/** Lets go of this plugin's of that kind. Rejects, in words for the person, while a part of their data is in it. */
+		unsettle(kind: Kind): Promise<Store[]>;
 	};
 	/** Something of its own that the plugin keeps of the person, by a name of its choosing. */
 	kept: {

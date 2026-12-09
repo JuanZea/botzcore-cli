@@ -41,7 +41,7 @@ export async function run(args: string[], at = process.cwd()): Promise<number> {
 		}
 		if (verb === 'pack') {
 			const manifest = await pack(at, { engines: flag(rest, '--engines') });
-			console.log(`${manifest.id} ${manifest.version}, en dist/: plugin.json${manifest.ui ? ', ui.js' : ''}${manifest.engine ? `, programa para ${Object.keys(manifest.engine).join(', ')}` : ''}${manifest.files ? `, ${Object.keys(manifest.files).join(', ')}` : ''}.`);
+			console.log(`${manifest.id} ${manifest.version}, en dist/: plugin.json${manifest.ui ? ', ui.js' : ''}${manifest.icon ? ', icon.svg' : ''}${manifest.engine ? `, programa para ${Object.keys(manifest.engine).join(', ')}` : ''}${manifest.files ? `, ${Object.keys(manifest.files).join(', ')}` : ''}.`);
 			return 0;
 		}
 		if (verb === 'dev') {

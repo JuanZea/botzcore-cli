@@ -11,7 +11,7 @@ export class Failed extends Error {}
 export type Said = { id: string; name: string; description: string; version: string; apps?: string[]; files?: Record<string, string> };
 
 /** As it is published: what it is, and what tells each of its parts apart (their SHA-256, in hex). */
-export type Manifest = Omit<Said, 'files'> & { speaks: number; ui?: string; engine?: Record<string, string>; files?: Record<string, string> };
+export type Manifest = Omit<Said, 'files'> & { speaks: number; ui?: string; icon?: string; engine?: Record<string, string>; files?: Record<string, string> };
 
 /** The systems an engine of botzcore runs on, as a program for each is named: `engine-<system>`. */
 export const systems = ['linux-x64', 'darwin-arm64', 'darwin-x64', 'win32-x64'] as const;
@@ -25,7 +25,7 @@ export const here = (): string | undefined => {
 export const isId = (value: unknown): value is string => typeof value === 'string' && /^[a-z][a-z0-9-]{1,30}$/.test(value);
 
 /** What a file it hands out may be called: none of the names its own parts have where it is published. */
-export const isFileName = (name: string) => /^[\w.-]{1,80}$/.test(name) && name !== 'plugin.json' && name !== 'ui.js' && !name.startsWith('engine-');
+export const isFileName = (name: string) => /^[\w.-]{1,80}$/.test(name) && name !== 'plugin.json' && name !== 'ui.js' && name !== 'icon.svg' && !name.startsWith('engine-');
 
 const semver = /^\d+\.\d+\.\d+(-[\w.]+)?$/;
 
@@ -51,9 +51,15 @@ export function read(folder: string): Said {
 		if (typeof said.files !== 'object' || said.files === null || Array.isArray(said.files)) wrong.push('«files» tiene que ser un objeto: { "nombre-publicado": "archivo" }.');
 		else
 			for (const [name, from] of Object.entries(said.files)) {
-				if (!isFileName(name)) wrong.push(`«${name}» no vale como nombre de archivo: ni plugin.json, ni ui.js, ni empezar por engine-.`);
+				if (!isFileName(name)) wrong.push(`«${name}» no vale como nombre de archivo: ni plugin.json, ni ui.js, ni icon.svg, ni empezar por engine-.`);
 				if (typeof from !== 'string' || !existsSync(join(folder, from))) wrong.push(`El archivo de «${name}», «${from}», no está.`);
 			}
+	}
+	const icon = join(folder, 'icon.svg');
+	if (existsSync(icon)) {
+		const drawn = readFileSync(icon, 'utf8');
+		if (drawn.length > 64 * 1024) wrong.push('icon.svg pesa más de 64 KB: un icono cabe en mucho menos.');
+		if (!/<svg[\s>]/.test(drawn)) wrong.push('icon.svg no es un SVG.');
 	}
 	if (!existsSync(join(folder, 'ui.ts')) && !existsSync(join(folder, 'engine/Cargo.toml'))) wrong.push('No tiene ni parte de página (ui.ts) ni de máquina (engine/): no haría nada.');
 	if (wrong.length) throw new Failed(`plugin.json:\n${wrong.map((one) => `  - ${one}`).join('\n')}`);

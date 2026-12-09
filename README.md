@@ -17,8 +17,9 @@ Una carpeta plana (los assets de un release no tienen subcarpetas):
 
 | Archivo | Qué es |
 |---|---|
-| `plugin.json` | `id`, `name`, `description`, `version`, `speaks` (el contrato), `apps` si es solo para algunas apps, y el SHA-256 de cada parte: `ui`, `engine` (por sistema) y `files` |
+| `plugin.json` | `id`, `name`, `description`, `version`, `speaks` (el contrato), `apps` si es solo para algunas apps, y el SHA-256 de cada parte: `ui`, `icon`, `engine` (por sistema) y `files` |
 | `ui.js` | Su parte de página |
+| `icon.svg` | Su icono, si tiene un `icon.svg` junto a su `plugin.json`: botzcore lo enseña junto a su nombre y junto a cada almacén que pone (hasta 64 KB) |
 | `engine-<sistema>` | Su programa, para `linux-x64`, `darwin-arm64`, `darwin-x64` y `win32-x64` |
 | `<nombre>` | Cada archivo que reparte (`files` en su `plugin.json`) |
 

@@ -39,6 +39,12 @@ export async function pack(folder: string, { engines }: { engines?: string } = {
 
 	if (existsSync(join(folder, 'ui.ts'))) manifest.ui = sha256(await bundle(join(folder, 'ui.ts'), join(dist, 'ui.js'), 'browser'));
 
+	// What it looks like, where it says: an SVG beside plugin.json, which botzcore shows it by.
+	if (existsSync(join(folder, 'icon.svg'))) {
+		copyFileSync(join(folder, 'icon.svg'), join(dist, 'icon.svg'));
+		manifest.icon = sha256(readFileSync(join(folder, 'icon.svg')));
+	}
+
 	if (existsSync(join(folder, 'engine/Cargo.toml'))) {
 		const programs: [string, string][] = engines
 			? systems.map((system): [string, string] => [system, join(engines, `engine-${system}`)]).filter(([, file]) => existsSync(file))

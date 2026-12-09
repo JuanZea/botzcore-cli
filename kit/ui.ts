@@ -8,9 +8,8 @@ export const speaks = 2;
 /** One of the person's machines, as a plugin is told of it. */
 export type Machine = { id: string; name: string; /** The one the page is on. */ here: boolean };
 
-/** Of which kind a store is: one that speaks libSQL, for the bases of their data. There was one for their files (`s3`) until
- * 9 December 2026: the files live on a machine, and botzcore refuses one of that kind now. */
-export type Kind = 'libsql';
+/** Of which kind a store is: one that speaks libSQL, for the bases of their data, or one that speaks S3, for a copy of their files. */
+export type Kind = 'libsql' | 's3';
 
 /** A store a plugin put somewhere for a person, as botzcore has it written down: never what it is asked with. */
 export type Store = {
@@ -35,9 +34,10 @@ export type Kit = {
 	tell(machine: string, said: unknown): Promise<unknown>;
 	/**
 	 * The stores of the person's own that this plugin put somewhere, one of each kind at most: where a part of their
-	 * data can be kept that is none of their machines: one that speaks libSQL over HTTP, which keeps bases.
-	 * Written down, it is one more place a part of their data can be moved to; moving it is botzcore's, and the
-	 * person's to ask for.
+	 * data can be kept that is none of their machines. One that speaks libSQL over HTTP keeps bases; one that speaks
+	 * S3 (its address naming its bucket in its path, its secret `{"key", "secret", "region"}` in JSON) keeps a copy of the files, which live on a machine.
+	 * Written down, one of libSQL is one more place a part of their data can be moved to, moving it being botzcore's and
+	 * the person's to ask for; one of S3 has each engine keep a copy of the files there from then on.
 	 */
 	stores: {
 		list(): Promise<Store[]>;

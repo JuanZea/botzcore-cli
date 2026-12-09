@@ -1,0 +1,22 @@
+{
+	"name": "@botzcore/cli",
+	"version": "0.1.0",
+	"description": "Para hacer plugins de botzcore: crearlos, comprobarlos, empaquetarlos y probarlos en local.",
+	"type": "module",
+	"license": "UNLICENSED",
+	"bin": { "botzcore": "./bin/botzcore.ts" },
+	"exports": {
+		"./kit": "./kit/ui.ts"
+	},
+	"files": ["bin", "src", "kit", "templates", "README.md"],
+	"scripts": {
+		"test": "bun test",
+		"check": "tsc --noEmit"
+	},
+	"dependencies": {
+		"typescript": "^6.0.3"
+	},
+	"devDependencies": {
+		"@types/bun": "latest"
+	}
+}

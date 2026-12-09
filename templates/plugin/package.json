@@ -1,0 +1,14 @@
+{
+	"name": "botzcore-plugin-__ID__",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "botzcore plugin dev",
+		"check": "botzcore plugin check",
+		"pack": "botzcore plugin pack"
+	},
+	"devDependencies": {
+		"@botzcore/cli": "__CLI__",
+		"typescript": "^6.0.3"
+	}
+}

@@ -3,10 +3,21 @@
 // (@botzcore/cli, kit/ui.ts): what is said here is not to change under them, and where it must, `speaks` goes up.
 
 /** The contract, as this app speaks it. */
-export const speaks = 2;
+export const speaks = 3;
 
 /** One of the person's machines, as a plugin is told of it. */
-export type Machine = { id: string; name: string; /** The one the page is on. */ here: boolean };
+export type Machine = {
+	id: string;
+	name: string;
+	/** The one the page is on. */
+	here: boolean;
+	/**
+	 * The one the data of the environment are on, which has running the program of each plugin on in it: one that
+	 * stays, listening for something, is to be told things there, and not on another machine, where a second one would
+	 * be started.
+	 */
+	keeps?: boolean;
+};
 
 /** Of which kind a store is: one that speaks libSQL, for the bases of their data, or one that speaks S3, for a copy of their files. */
 export type Kind = 'libsql' | 's3';
@@ -20,6 +31,12 @@ export type Store = {
 	/** A part of their data is in it now. */
 	used: boolean;
 };
+
+/**
+ * How one of the person's machines is reached besides through botzcore: the port of its door, once it is open, and
+ * the address a plugin put that door at, once it says so. One for each machine, whichever plugin put it there.
+ */
+export type Route = { machine: string; port?: number; url?: string };
 
 /** What the app gives a plugin's part: the little it can ask of botzcore, the same for every plugin. */
 export type Kit = {
@@ -45,6 +62,26 @@ export type Kit = {
 		settle(store: { kind: Kind; url: string; secret: string; name: string }): Promise<Store[]>;
 		/** Lets go of this plugin's of that kind. Rejects, in words for the person, while a part of their data is in it. */
 		unsettle(kind: Kind): Promise<Store[]>;
+	};
+	/**
+	 * How the person's machines are reached besides through botzcore: one that a plugin carries to from elsewhere, as
+	 * their private network, is tried there first by their pages, and through botzcore where that does not answer.
+	 * botzcore still says who is let in, there as everywhere. Each rejects, in words for the person, where that machine
+	 * does not answer or would not.
+	 */
+	routes: {
+		/** How that machine is reached now. */
+		look(machine: string): Promise<Route>;
+		/**
+		 * Opens that machine's door, and says its port: a port of that machine, apart from its engine's own, where all
+		 * that comes is taken to be from afar and has to show botzcore's word. It is what a plugin carries to from
+		 * elsewhere, never the engine's own port, which lets in whatever is on that machine. Open already, as it is.
+		 */
+		door(machine: string): Promise<Route>;
+		/** Writes down where the plugin put that door: the root of a host, over https (`https://pc.example.ts.net`). */
+		settle(machine: string, url: string): Promise<Route>;
+		/** Forgets where it is, and closes its door. */
+		unsettle(machine: string): Promise<Route>;
 	};
 	/** Something of its own that the plugin keeps of the person, by a name of its choosing. */
 	kept: {
